@@ -9,6 +9,10 @@ struct VerificationApp: App {
                 AnchorRemovalScreen()
             } else if ProcessInfo.processInfo.arguments.contains("--live-content") {
                 LiveContentScreen()
+            } else if ProcessInfo.processInfo.arguments.contains("--separate-anchors") {
+                SeparateAnchorsScreen()
+            } else if ProcessInfo.processInfo.arguments.contains("--multiple-destinations") {
+                MultipleDestinationsScreen()
             } else {
                 BindingSwitchScreen()
             }
@@ -39,6 +43,7 @@ private struct BindingSwitchScreen: View {
 
             if isMounted {
                 SaveActionButton { savedAction = $0 }
+                    .popoverAnchor(for: String.self)
                     .popoverDestination(for: String.self) { value in
                         VerificationPopover {
                             Text(value).accessibilityIdentifier("selected-route")
@@ -77,13 +82,7 @@ private struct AnchorRemovalScreen: View {
 
             if hasAnchor {
                 Text("Details anchor")
-                    .popoverDestination(value: "Details") {
-                        VerificationPopover {
-                            Text("Details").accessibilityIdentifier("details-content")
-                            Button("Remove anchor") { hasAnchor = false }
-                                .accessibilityIdentifier("remove-anchor")
-                        }
-                    }
+                    .popoverAnchor(value: "Details")
             } else {
                 Button("Restore anchor") { hasAnchor = true }
                     .accessibilityIdentifier("restore-anchor")
@@ -92,6 +91,13 @@ private struct AnchorRemovalScreen: View {
             }
         }
         .padding()
+        .popoverDestination(value: "Details") {
+            VerificationPopover {
+                Text("Details").accessibilityIdentifier("details-content")
+                Button("Remove anchor") { hasAnchor = false }
+                    .accessibilityIdentifier("remove-anchor")
+            }
+        }
         .popoverHost(selection: $selection)
     }
 }
@@ -105,13 +111,14 @@ private struct LiveContentScreen: View {
             Button("Increment before opening") { count += 1 }
                 .accessibilityIdentifier("increment-before-opening")
             CounterButton()
-                .popoverDestination(value: "counter") {
-                    VerificationPopover {
-                        CounterPopover(count: $count)
-                    }
-                }
+                .popoverAnchor(value: "counter")
         }
         .padding()
+        .popoverDestination(value: "counter") {
+            VerificationPopover {
+                CounterPopover(count: $count)
+            }
+        }
         .popoverHost(selection: $selection)
     }
 }
@@ -132,6 +139,101 @@ private struct CounterPopover: View {
         Text(String(count)).accessibilityIdentifier("count")
         Button("Increment") { count += 1 }
             .accessibilityIdentifier("increment-in-popover")
+    }
+}
+
+private struct SeparateAnchorsScreen: View {
+    @State private var selection = PopoverSelection()
+    @State private var hasJordanAnchor = true
+    @State private var detail = "Initial detail"
+
+    var body: some View {
+        let currentDetail = detail
+        VStack(spacing: 24) {
+            Text(selection.value(as: String.self) ?? "Empty")
+                .accessibilityIdentifier("profile-selection")
+            Button("Show Taylor") { selection.select("Taylor") }
+                .accessibilityIdentifier("show-taylor")
+
+            HStack {
+                Text("Taylor anchor")
+                    .accessibilityIdentifier("taylor-anchor")
+                    .popoverAnchor(value: "Taylor", attachmentAnchor: .point(.bottom), arrowEdge: .top)
+                    .environment(\.locale, Locale(identifier: "de_DE"))
+                Spacer()
+                if hasJordanAnchor {
+                    Text("Jordan anchor")
+                        .accessibilityIdentifier("jordan-anchor")
+                        .popoverAnchor(value: "Jordan", attachmentAnchor: .point(.bottom), arrowEdge: .top)
+                        .environment(\.locale, Locale(identifier: "fr_FR"))
+                } else {
+                    Button("Restore Jordan anchor") { hasJordanAnchor = true }
+                        .accessibilityIdentifier("restore-jordan-anchor")
+                }
+            }
+        }
+        .padding(32)
+        .popoverDestination(for: String.self) { name in
+            VerificationPopover {
+                Text(name).accessibilityIdentifier("central-profile")
+                AnchorLocaleLabel()
+                Text(currentDetail).accessibilityIdentifier("central-detail")
+                if name == "Jordan" {
+                    Button("Remove Jordan anchor") { hasJordanAnchor = false }
+                        .accessibilityIdentifier("remove-jordan-anchor")
+                } else {
+                    Button("Update detail") { detail = "Updated detail" }
+                        .accessibilityIdentifier("update-central-detail")
+                    Button("Switch to Jordan") { selection.select("Jordan") }
+                        .accessibilityIdentifier("switch-to-jordan")
+                }
+            }
+        }
+        .popoverHost(selection: $selection)
+    }
+}
+
+private struct AnchorLocaleLabel: View {
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Text(locale.identifier).accessibilityIdentifier("anchor-locale")
+    }
+}
+
+private struct MultipleDestinationsScreen: View {
+    @State private var selection = PopoverSelection()
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Button("Show Jordan") { selection.select("Jordan") }
+                .accessibilityIdentifier("select-jordan")
+            Button("Show Morgan") { selection.select("Morgan") }
+                .accessibilityIdentifier("select-morgan")
+            Button("Show Taylor") { selection.select("Taylor") }
+                .accessibilityIdentifier("select-taylor")
+            Button("Show 42") { selection.select(42) }
+                .accessibilityIdentifier("select-number")
+
+            HStack(spacing: 32) {
+                Text("Profile anchor").popoverAnchor(for: String.self)
+                Text("Number anchor").popoverAnchor(for: Int.self)
+            }
+        }
+        .padding()
+        .popoverDestination(for: String.self) { name in destination("Profile: \(name)") }
+        .popoverDestination(value: "Jordan") { destination("Jordan-specific") }
+        .popoverDestination(value: "Morgan") { destination("Morgan-specific") }
+        .popoverDestination(for: Int.self) { value in destination("Number: \(value)") }
+        .popoverDestination(for: String.self) { name in destination("Duplicate profile: \(name)") }
+        .popoverDestination(value: "Jordan") { destination("Duplicate Jordan") }
+        .popoverHost(selection: $selection)
+    }
+
+    private func destination(_ label: String) -> some View {
+        VerificationPopover {
+            Text(label).accessibilityIdentifier("matched-destination")
+        }
     }
 }
 

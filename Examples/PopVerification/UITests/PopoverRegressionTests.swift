@@ -68,6 +68,65 @@ final class PopoverRegressionTests: XCTestCase {
         XCTAssertEqual(count.label, "2")
     }
 
+    func testCentralContentPresentsAtEachMatchingAnchor() {
+        let app = launch("--separate-anchors")
+        let content = app.staticTexts["central-profile"]
+        let locale = app.staticTexts["anchor-locale"]
+        let detail = app.staticTexts["central-detail"]
+        let taylor = app.staticTexts["taylor-anchor"]
+        let jordan = app.staticTexts["jordan-anchor"]
+
+        app.buttons["show-taylor"].tap()
+        waitForLabel("Taylor", on: content)
+        XCTAssertEqual(locale.label, "de_DE")
+        let anchorMidpoint = (taylor.frame.midX + jordan.frame.midX) / 2
+        XCTAssertLessThan(content.frame.midX, anchorMidpoint)
+        XCTAssertGreaterThan(content.frame.minY, taylor.frame.maxY)
+        XCTAssertEqual(detail.label, "Initial detail")
+        app.buttons["update-central-detail"].tap()
+        waitForLabel("Updated detail", on: detail)
+
+        app.buttons["switch-to-jordan"].tap()
+        waitForLabel("Jordan", on: content)
+        XCTAssertEqual(locale.label, "fr_FR")
+        XCTAssertGreaterThan(content.frame.midX, anchorMidpoint)
+        XCTAssertGreaterThan(content.frame.minY, jordan.frame.maxY)
+
+        app.buttons["remove-jordan-anchor"].tap()
+        XCTAssertTrue(content.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(app.staticTexts["profile-selection"].label, "Jordan")
+        app.buttons["restore-jordan-anchor"].tap()
+        waitForLabel("Jordan", on: content)
+        app.buttons["native-close"].tap()
+        XCTAssertTrue(content.waitForNonExistence(timeout: 4))
+        XCTAssertEqual(app.staticTexts["profile-selection"].label, "Empty")
+    }
+
+    func testStackedDestinationsChooseExactValuesAndTheFirstDuplicate() {
+        let app = launch("--multiple-destinations")
+        let content = app.staticTexts["matched-destination"]
+        let cases = [
+            ("select-jordan", "Jordan-specific"),
+            ("select-morgan", "Morgan-specific"),
+            ("select-taylor", "Profile: Taylor"),
+            ("select-number", "Number: 42"),
+        ]
+
+        for (trigger, label) in cases {
+            XCTContext.runActivity(named: label) { _ in
+                app.buttons[trigger].tap()
+                waitForLabel(label, on: content)
+                app.buttons["native-close"].tap()
+                XCTAssertTrue(content.waitForNonExistence(timeout: 4))
+            }
+        }
+    }
+
+    private func waitForLabel(_ label: String, on element: XCUIElement, line: UInt = #line) {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 4), .completed, line: line)
+    }
+
     private func launch(_ argument: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = argument.map { [$0] } ?? []

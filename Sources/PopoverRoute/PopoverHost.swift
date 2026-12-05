@@ -58,11 +58,11 @@ private struct PopoverHost: ViewModifier {
     func body(content: Content) -> some View {
         let binding = PopoverSelectionBinding($selection)
         content
-            .overlayPreferenceValue(PopoverDestinationsKey.self) { registrations in
+            .overlayPreferenceValue(PopoverRegistrationsKey.self) { registrations in
                 PopoverHostConnection(host: host, registrations: registrations, selection: binding)
             }
-            // Consume this host's destinations before they reach an enclosing host.
-            .transformPreference(PopoverDestinationsKey.self) { $0.removeAll() }
+            // Consume this host's registrations before they reach an enclosing host.
+            .transformPreference(PopoverRegistrationsKey.self) { $0 = PopoverRegistrations() }
             .environment(\.popoverHostContext, host)
             .environment(\.presentPopover, host.presentAction)
     }
@@ -70,14 +70,14 @@ private struct PopoverHost: ViewModifier {
 
 private struct PopoverHostConnection: View {
     let host: PopoverHostContext
-    let registrations: [PopoverRegistration]
+    let registrations: PopoverRegistrations
     let selection: PopoverSelectionBinding
 
     var body: some View {
         Color.clear
             .allowsHitTesting(false)
-            .onAppear { host.attach(destinations: registrations, selection: selection) }
-            .onChange(of: registrations) { host.updateDestinations(registrations) }
+            .onAppear { host.attach(registrations: registrations, selection: selection) }
+            .onChange(of: registrations) { host.updateRegistrations(registrations) }
             // A different binding can hold the same selected value.
             .onChange(of: ObjectIdentifier(selection)) { host.updateSelectionBinding(selection) }
             .onChange(of: selection.value) { host.syncSelection() }

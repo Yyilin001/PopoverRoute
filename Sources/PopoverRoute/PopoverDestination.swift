@@ -1,75 +1,70 @@
 import SwiftUI
 
 extension View {
-    /// Registers this view as the anchor for requests of the given type.
+    /// Registers content for the given type. A matching `popoverAnchor` supplies the source view.
     @MainActor
     public func popoverDestination<Value: Hashable, Destination: View>(
         for type: Value.Type,
-        attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),
-        arrowEdge: Edge? = nil,
         @ViewBuilder destination: @escaping (Value) -> Destination
     ) -> some View {
-        modifier(PopoverDestinationModifier(
-            match: .type(ObjectIdentifier(type)),
-            attachmentAnchor: attachmentAnchor,
-            arrowEdge: arrowEdge
-        ) { value in
-            value.value(as: type).map(destination)
+        modifier(PopoverContentModifier(match: .type(ObjectIdentifier(type))) { value in
+            value.value(as: type).map { AnyView(destination($0)) }
         })
     }
 
-    /// Registers this view as the anchor for requests equal to the given value.
+    /// Registers content for the given value. A matching `popoverAnchor` supplies the source view.
     @MainActor
     public func popoverDestination<Value: Hashable, Destination: View>(
         value: Value,
-        attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),
-        arrowEdge: Edge? = nil,
         @ViewBuilder destination: @escaping () -> Destination
     ) -> some View {
-        modifier(PopoverDestinationModifier(
-            match: .value(PopoverValue(value)),
-            attachmentAnchor: attachmentAnchor,
-            arrowEdge: arrowEdge
-        ) { _ in
-            destination()
+        modifier(PopoverContentModifier(match: .value(PopoverValue(value))) { _ in
+            AnyView(destination())
         })
     }
 }
 
-struct PopoverDestinationsKey: PreferenceKey {
-    static var defaultValue: [PopoverRegistration] { [] }
+struct PopoverRegistrations: Equatable {
+    var anchors: [PopoverRegistration] = []
+    var contents: [PopoverContentRegistration] = []
+}
 
-    static func reduce(value: inout [PopoverRegistration], nextValue: () -> [PopoverRegistration]) {
-        value.append(contentsOf: nextValue())
+struct PopoverRegistrationsKey: PreferenceKey {
+    static var defaultValue: PopoverRegistrations { PopoverRegistrations() }
+
+    static func reduce(value: inout PopoverRegistrations, nextValue: () -> PopoverRegistrations) {
+        let next = nextValue()
+        value.anchors.append(contentsOf: next.anchors)
+        value.contents.append(contentsOf: next.contents)
     }
 }
 
-private struct PopoverDestinationModifier<Destination: View>: ViewModifier {
-    @Environment(\.popoverHostContext) private var host
+@MainActor
+final class PopoverContentRegistration: Equatable {
+    let registration: PopoverRegistration
+    let makeContent: @MainActor (PopoverValue) -> AnyView?
+
+    init(registration: PopoverRegistration, makeContent: @escaping @MainActor (PopoverValue) -> AnyView?) {
+        self.registration = registration
+        self.makeContent = makeContent
+    }
+
+    nonisolated static func == (lhs: PopoverContentRegistration, rhs: PopoverContentRegistration) -> Bool {
+        // A new builder must be installed even when the registration's route and ID stay the same.
+        lhs === rhs
+    }
+}
+
+private struct PopoverContentModifier: ViewModifier {
     @State private var id = UUID()
     let match: PopoverRegistration.Match
-    let attachmentAnchor: PopoverAttachmentAnchor
-    let arrowEdge: Edge?
-    let makeContent: @MainActor (PopoverValue) -> Destination?
+    let makeContent: @MainActor (PopoverValue) -> AnyView?
 
     func body(content: Content) -> some View {
-        let registration = PopoverRegistration(id: id, match: match)
-        let presentation = host?.presentation(for: registration)
-        let item = Binding {
-            presentation
-        } set: { newPresentation in
-            guard newPresentation == nil, let presentation, let host else { return }
-            host.didDismiss(presentation)
-        }
-
-        content
-            .transformPreference(PopoverDestinationsKey.self) { $0.append(registration) }
-            .popover(item: item, attachmentAnchor: attachmentAnchor, arrowEdge: arrowEdge) { presentation in
-                if let host, let destination = makeContent(presentation.value) {
-                    destination
-                        .onAppear { host.didShow(presentation.id) }
-                        .onDisappear { host.didHide(presentation.id) }
-                }
-            }
+        let definition = PopoverContentRegistration(
+            registration: PopoverRegistration(id: id, match: match),
+            makeContent: makeContent
+        )
+        content.transformPreference(PopoverRegistrationsKey.self) { $0.contents.append(definition) }
     }
 }

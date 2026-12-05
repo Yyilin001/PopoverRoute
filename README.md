@@ -6,21 +6,21 @@ PopoverRoute 为 SwiftUI 原生 Popover 提供值驱动的目标注册和呈现�
 
 ## 安装
 
-在 Xcode 中选择 **File → Add Package Dependencies…**，添加仓库并选择 `PopoverRoute` 库产品。 [GitHub 仓库](https://github.com/Yyilin001/PopoverRoute)
+在 Xcode 中选择 **File → Add Package Dependencies…**，添加仓库，选择 **Up to Next Major Version**，最低版本填 `0.2.0`，然后选择 `PopoverRoute` 库产品。[GitHub 仓库](https://github.com/Yyilin001/PopoverRoute)
 
 通过 Swift Package Manager 接入时，将以下声明加入 `Package.swift` 的 `dependencies`。
 
 ```swift
-.package(url: "https://github.com/Yyilin001/PopoverRoute.git", from: "0.1.0")
+.package(url: "https://github.com/Yyilin001/PopoverRoute.git", from: "0.2.0")
 ```
 
-在使用它的 target 中加入 `.product(name: "PopoverRoute", package: "popoverroute")`，然后 `import PopoverRoute`。本地开发时也可以在 Xcode 中直接添加此目录。
+在使用它的 target 中加入 `.product(name: "PopoverRoute", package: "popoverroute")`，然后 `import PopoverRoute`。也可以在 Xcode 中将本地检出目录添加为包。
 
 ## 为什么创建这个库？
 
 SwiftUI 原生 `.popover` 在来源视图上声明呈现绑定、锚点和内容。当一个界面有多个弹窗来源，或 ViewModel、Coordinator 也需要发起呈现时，应用还要组织这些绑定，并自行协调互斥、切换和关闭。
 
-PopoverRoute 参考了 `NavigationStack` 和 `navigationDestination` 的值驱动设计。来源视图通过 `popoverDestination` 注册内容与锚点，调用方用一个 `Hashable` 值表达呈现意图。Host 在自己的视图作用域内匹配目标，并协调旧弹窗退出和新弹窗出现。
+PopoverRoute 参考了 `NavigationStack` 和 `navigationDestination` 的值驱动设计。用 `popoverDestination` 注册内容，用 `popoverAnchor` 标记来源视图。调用方传入一个 `Hashable` 值，Host 在自己的视图作用域内匹配内容和锚点，并协调弹窗切换。
 
 ### 设计原则
 
@@ -47,6 +47,7 @@ struct ProfileButton: View {
 
     var body: some View {
         Button("显示资料") { presentPopover("Taylor") }
+            .popoverAnchor(for: String.self)
             .popoverDestination(for: String.self) { name in
                 ProfilePopover(name: name)
             }
@@ -69,9 +70,9 @@ struct ProfilePopover: View {
 
 ## 标记锚点
 
-把 `.popoverDestination(for:)` 或 `.popoverDestination(value:)` 加到弹窗要附着的视图上。该视图就是锚点，目标内容也在这个修饰器中注册。触发按钮可以放在同一个 Host 内的其他位置。
+### 集中注册内容
 
-如果同一类型的不同值需要各自的锚点，就在每个来源视图上按值注册。下面的按钮打开 Jordan 的弹窗，弹窗附着在 Jordan 的名字上。
+用 `.popoverDestination(for:)` 在 Host 内集中注册内容，用 `.popoverAnchor(value:)` 标记每个要附着的视图。下面的按钮更新选择，弹窗附着在 Jordan 的名字上。
 
 ```swift
 struct ProfileAnchors: View {
@@ -83,31 +84,35 @@ struct ProfileAnchors: View {
 
             ForEach(["Taylor", "Jordan"], id: \.self) { name in
                 Text(name)
-                    .popoverDestination(value: name) {
-                        ProfilePopover(name: name)
-                    }
+                    .popoverAnchor(value: name)
             }
+        }
+        .popoverDestination(for: String.self) { name in
+            ProfilePopover(name: name)
         }
         .popoverHost(selection: $selection)
     }
 }
 ```
 
-### 配置附着位置、箭头和环境
+用 `.popoverDestination(value:)` 为某个具体值单独注册内容。一个视图要承载该类型的多个值时，可以用 `.popoverAnchor(for:)` 标记。Host 分别匹配内容和锚点，两者都按值优先于按类型，并且必须处于同一个 Host 作用域。缺少匹配的锚点时，Host 保留外部选择，等锚点注册后再呈现。
 
-两个 `popoverDestination` 重载都接收 SwiftUI 的 `attachmentAnchor` 和 `arrowEdge`。默认锚点是 `.rect(.bounds)`，箭头使用系统默认行为。需要更细的定位时，也可以传入 `.point(_:)` 或自定义矩形。箭头方向遵循原生 SwiftUI 的系统版本行为，iOS 18.1 起支持显式指定方向。
+### 配置附着位置和箭头
+
+`.popoverAnchor` 接收 SwiftUI 的 `attachmentAnchor` 和 `arrowEdge`。默认锚点是 `.rect(.bounds)`，箭头使用系统默认行为。可以传入 `.point(_:)` 或自定义矩形。箭头方向遵循原生 SwiftUI 的系统版本行为，iOS 18.1 起支持显式指定方向。
 
 ```swift
 Image(systemName: "person.crop.circle")
-    .popoverDestination(value: "Taylor", attachmentAnchor: .point(.bottom), arrowEdge: .top) {
+    .popoverAnchor(value: "Taylor", attachmentAnchor: .point(.bottom), arrowEdge: .top)
+    .popoverDestination(value: "Taylor") {
         ProfilePopover(name: "Taylor")
     }
     .environment(\.locale, Locale(identifier: "zh_Hans"))
 ```
 
-弹窗内容继承注册位置的环境。可像使用原生 `.popover` 一样，把局部环境修饰符写在 `.popoverDestination(...)` 之后，或由包含注册位置的父视图提供。
+弹窗内容继承锚点位置的环境。可像使用原生 `.popover` 一样，把局部环境修饰符写在锚点修饰器之后，或由包含锚点的父视图提供。
 
-把 `popoverDestination` 挂在一个有明确布局边界的视图上。自定义 View 如果在 `body` 中直接返回多个并列视图，用 `VStack`、`HStack` 等容器把它们组成同一个锚点。
+把标记锚点的修饰器挂在一个有明确布局边界的视图上。自定义 View 如果在 `body` 中直接返回多个并列视图，用 `VStack`、`HStack` 等容器把它们组成同一个锚点。
 
 ## 在弹窗内读取和编辑实时数据
 
@@ -120,6 +125,7 @@ struct EditNameScreen: View {
 
     var body: some View {
         Button("编辑名字") { selection.select("edit-name") }
+            .popoverAnchor(value: "edit-name")
             .popoverDestination(value: "edit-name") {
                 EditNamePopover(name: $name)
             }
@@ -148,14 +154,16 @@ struct DetailsScreen: View {
     var body: some View {
         VStack {
             Button("显示资料") { selection.select("Taylor") }
-                .popoverDestination(for: String.self) { name in
-                    ProfilePopover(name: name)
-                }
+                .popoverAnchor(for: String.self)
 
             Button("显示编号") { selection.select(42) }
-                .popoverDestination(for: Int.self) { number in
-                    Text("编号 \(number)")
-                }
+                .popoverAnchor(for: Int.self)
+        }
+        .popoverDestination(for: String.self) { name in
+            ProfilePopover(name: name)
+        }
+        .popoverDestination(for: Int.self) { number in
+            Text("编号 \(number)")
         }
         .popoverHost(selection: $selection)
     }
@@ -188,6 +196,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         Button("显示资料") { model.showProfile("Taylor") }
+            .popoverAnchor(for: String.self)
             .popoverDestination(for: String.self) { name in
                 ProfilePopover(name: name)
             }
@@ -200,8 +209,23 @@ struct ProfileScreen: View {
 
 - 嵌套 Host 各自拥有自己的目标作用域。`presentPopover` 向最近的 Host 发起请求。未连接 Host、目标尚未注册或查找失败的请求直接丢弃。
 - 按值匹配优先于按类型匹配。同一优先级采用 SwiftUI 视图树上收集到的第一个目标。按值匹配也要求类型一致。
-- 注册目标的视图提供锚点。新匹配的请求替换当前呈现，移除当前目标或卸载 Host 会关闭呈现。
+- `.popoverAnchor` 标记的视图提供锚点。新匹配的请求替换当前呈现，移除当前内容或锚点会关闭呈现。卸载 Host 也会关闭弹窗。
 - 紧凑环境使用 SwiftUI 的默认适配行为。可在目标内容上使用 `.presentationCompactAdaptation(.popover)` 保留浮层形态。
+
+## API 速查
+
+| API | 用途 |
+| --- | --- |
+| `.popoverHost(selection:)` | 绑定调用方持有的 `PopoverSelection`。 |
+| `.popoverDestination(for:destination:)` | 为一个 `Hashable` 类型注册内容。 |
+| `.popoverDestination(value:destination:)` | 为一个具体值注册内容。 |
+| `.popoverAnchor(for:)` / `.popoverAnchor(value:)` | 标记来源视图，可配置 `attachmentAnchor` 和 `arrowEdge`。 |
+| `PopoverSelection` | 用 `select(_:)`、`value(as:)` 和 `clear()` 更新或读取选择。 |
+| `@Environment(\.presentPopover)` | 获取当前 Host 的 `PopoverAction`，在 View 内发起呈现。 |
+
+## 从 0.1.0 迁移
+
+在原来的来源视图上添加 `.popoverAnchor(for:)` 或 `.popoverAnchor(value:)`，将定位参数移到锚点修饰器。内容闭包继续写在 `.popoverDestination` 中，也可以移到 Host 内的容器上。
 
 ## 运行回归测试
 
