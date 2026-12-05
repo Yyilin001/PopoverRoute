@@ -6,12 +6,12 @@ PopoverRoute 为 SwiftUI 原生 Popover 提供值驱动的目标注册和呈现�
 
 ## 安装
 
-在 Xcode 中选择 **File → Add Package Dependencies…**，添加仓库，选择 **Up to Next Major Version**，最低版本填 `0.2.0`，然后选择 `PopoverRoute` 库产品。[GitHub 仓库](https://github.com/Yyilin001/PopoverRoute)
+在 Xcode 中选择 **File → Add Package Dependencies…**，添加仓库，选择 **Up to Next Major Version**，最低版本填 `0.1.0`，然后选择 `PopoverRoute` 库产品。[GitHub 仓库](https://github.com/Yyilin001/PopoverRoute)
 
 通过 Swift Package Manager 接入时，将以下声明加入 `Package.swift` 的 `dependencies`。
 
 ```swift
-.package(url: "https://github.com/Yyilin001/PopoverRoute.git", from: "0.2.0")
+.package(url: "https://github.com/Yyilin001/PopoverRoute.git", from: "0.1.0")
 ```
 
 在使用它的 target 中加入 `.product(name: "PopoverRoute", package: "popoverroute")`，然后 `import PopoverRoute`。也可以在 Xcode 中将本地检出目录添加为包。
@@ -222,10 +222,6 @@ struct ProfileScreen: View {
 | `.popoverAnchor(for:)` / `.popoverAnchor(value:)` | 标记来源视图，可配置 `attachmentAnchor` 和 `arrowEdge`。 |
 | `PopoverSelection` | 用 `select(_:)`、`value(as:)` 和 `clear()` 更新或读取选择。 |
 | `@Environment(\.presentPopover)` | 获取当前 Host 的 `PopoverAction`，在 View 内发起呈现。 |
-
-## 从 0.1.0 迁移
-
-在原来的来源视图上添加 `.popoverAnchor(for:)` 或 `.popoverAnchor(value:)`，将定位参数移到锚点修饰器。内容闭包继续写在 `.popoverDestination` 中，也可以移到 Host 内的容器上。
 
 ## 运行回归测试
 

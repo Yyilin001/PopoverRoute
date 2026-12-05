@@ -8,12 +8,12 @@ PopoverRoute uses Swift 6 and supports deployment to iOS 17 and macOS 14 or late
 
 ## Installation
 
-In Xcode, choose **File → Add Package Dependencies…**, add the repository with **Up to Next Major Version** starting at `0.2.0`, and select the `PopoverRoute` library product. [GitHub repository](https://github.com/Yyilin001/PopoverRoute)
+In Xcode, choose **File → Add Package Dependencies…**, add the repository with **Up to Next Major Version** starting at `0.1.0`, and select the `PopoverRoute` library product. [GitHub repository](https://github.com/Yyilin001/PopoverRoute)
 
 For a Swift package, add the dependency to `Package.swift`.
 
 ```swift
-.package(url: "https://github.com/Yyilin001/PopoverRoute.git", from: "0.2.0")
+.package(url: "https://github.com/Yyilin001/PopoverRoute.git", from: "0.1.0")
 ```
 
 Add `.product(name: "PopoverRoute", package: "popoverroute")` to your target's dependencies. You can also add a local checkout as a package in Xcode.
@@ -76,10 +76,6 @@ Put `popoverAnchor` on a view with a single layout boundary. Use a `VStack` or `
 | `.popoverAnchor(for:)` / `.popoverAnchor(value:)` | Marks the source view, with optional `attachmentAnchor` and `arrowEdge` settings. |
 | `PopoverSelection` | Updates and reads the selected value with `select(_:)`, `value(as:)`, and `clear()`. |
 | `@Environment(\.presentPopover)` | Provides the current host's `PopoverAction` for presenting from a view. |
-
-## Migrating from 0.1.0
-
-Add `popoverAnchor(for:)` or `popoverAnchor(value:)` to the original source view and move any attachment and arrow options to it. Keep the content closure in `popoverDestination`, either on the same view or on a container within the host.
 
 ## Testing
 
