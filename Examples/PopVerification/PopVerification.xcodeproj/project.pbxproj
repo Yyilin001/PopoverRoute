@@ -1,0 +1,429 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		27B67C3B5AFA83DE24382DD3 /* VerificationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6270ACC5C97398D723A29303 /* VerificationApp.swift */; };
+		D93224205A2449EC5118F16D /* PopoverRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C144E82E1FD6C6006F5B0C9B /* PopoverRegressionTests.swift */; };
+		DC05A100B2960C437075D2A3 /* PopoverRoute in Frameworks */ = {isa = PBXBuildFile; productRef = F4AFD28AD1A0E5CDDA4A4E40 /* PopoverRoute */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AABD0470BD14B7A33F801A62 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 86E521041376AC30E62CA159 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BD892358B1BDC775D45C9BD7;
+			remoteInfo = PopVerification;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		6270ACC5C97398D723A29303 /* VerificationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerificationApp.swift; sourceTree = "<group>"; };
+		8362E02F5E03C086DFF7683B /* PopVerificationUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PopVerificationUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8ED7CCAE7EC7137DDC3F485A /* PopVerification.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PopVerification.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE4285A4A499C2FC0B0ECAF0 /* PopoverRoute */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PopoverRoute; path = ../..; sourceTree = SOURCE_ROOT; };
+		C144E82E1FD6C6006F5B0C9B /* PopoverRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverRegressionTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AAC3335D0AE54907E49EDAFB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DC05A100B2960C437075D2A3 /* PopoverRoute in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3BCDCB0801966FE74635B392 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				C144E82E1FD6C6006F5B0C9B /* PopoverRegressionTests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		981AAD7F10C50084D97CE49F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8ED7CCAE7EC7137DDC3F485A /* PopVerification.app */,
+				8362E02F5E03C086DFF7683B /* PopVerificationUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		984EE5CF96B1644B5930DD68 = {
+			isa = PBXGroup;
+			children = (
+				CCC2B1FF3B0EE89D1AA14477 /* App */,
+				F37BF4760ECD46F87FE110AE /* Packages */,
+				3BCDCB0801966FE74635B392 /* UITests */,
+				981AAD7F10C50084D97CE49F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CCC2B1FF3B0EE89D1AA14477 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6270ACC5C97398D723A29303 /* VerificationApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F37BF4760ECD46F87FE110AE /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				BE4285A4A499C2FC0B0ECAF0 /* PopoverRoute */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		75AA1E55DEA992030A8A850C /* PopVerificationUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8504577D57B1152C65177BAA /* Build configuration list for PBXNativeTarget "PopVerificationUITests" */;
+			buildPhases = (
+				7D322D1919819ECEDC8E444F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8AA5E5C1B05C7BEC0A5E9E54 /* PBXTargetDependency */,
+			);
+			name = PopVerificationUITests;
+			packageProductDependencies = (
+			);
+			productName = PopVerificationUITests;
+			productReference = 8362E02F5E03C086DFF7683B /* PopVerificationUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		BD892358B1BDC775D45C9BD7 /* PopVerification */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 34AF161A58BA0E32DE7B95F6 /* Build configuration list for PBXNativeTarget "PopVerification" */;
+			buildPhases = (
+				BF279CC58B23543292E3C100 /* Sources */,
+				AAC3335D0AE54907E49EDAFB /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PopVerification;
+			packageProductDependencies = (
+				F4AFD28AD1A0E5CDDA4A4E40 /* PopoverRoute */,
+			);
+			productName = PopVerification;
+			productReference = 8ED7CCAE7EC7137DDC3F485A /* PopVerification.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		86E521041376AC30E62CA159 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					75AA1E55DEA992030A8A850C = {
+						TestTargetID = BD892358B1BDC775D45C9BD7;
+					};
+				};
+			};
+			buildConfigurationList = 831670CC46C91B4BCB360B3E /* Build configuration list for PBXProject "PopVerification" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 984EE5CF96B1644B5930DD68;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				94B764931AAF31EB00AAF5F7 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 981AAD7F10C50084D97CE49F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BD892358B1BDC775D45C9BD7 /* PopVerification */,
+				75AA1E55DEA992030A8A850C /* PopVerificationUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7D322D1919819ECEDC8E444F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D93224205A2449EC5118F16D /* PopoverRegressionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BF279CC58B23543292E3C100 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				27B67C3B5AFA83DE24382DD3 /* VerificationApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8AA5E5C1B05C7BEC0A5E9E54 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BD892358B1BDC775D45C9BD7 /* PopVerification */;
+			targetProxy = AABD0470BD14B7A33F801A62 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		20930D9A10DCC315F8A704AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.pop.verification;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4CF1C57E0F629712A67FD038 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.pop.verification;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		51AFEAF05BB0AA45B05E48D1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E9F5333C6AC7F1305BDED90F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.pop.verification.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PopVerification;
+			};
+			name = Release;
+		};
+		F1A2644E95EA57D68880C2A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.pop.verification.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = PopVerification;
+			};
+			name = Debug;
+		};
+		F1DA3EFA70886854A212A501 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		34AF161A58BA0E32DE7B95F6 /* Build configuration list for PBXNativeTarget "PopVerification" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4CF1C57E0F629712A67FD038 /* Debug */,
+				20930D9A10DCC315F8A704AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		831670CC46C91B4BCB360B3E /* Build configuration list for PBXProject "PopVerification" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1DA3EFA70886854A212A501 /* Debug */,
+				51AFEAF05BB0AA45B05E48D1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8504577D57B1152C65177BAA /* Build configuration list for PBXNativeTarget "PopVerificationUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1A2644E95EA57D68880C2A0 /* Debug */,
+				E9F5333C6AC7F1305BDED90F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		94B764931AAF31EB00AAF5F7 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F4AFD28AD1A0E5CDDA4A4E40 /* PopoverRoute */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PopoverRoute;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 86E521041376AC30E62CA159 /* Project object */;
+}
