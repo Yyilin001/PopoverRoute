@@ -67,9 +67,33 @@ struct ProfilePopover: View {
 }
 ```
 
-如果同一类型的不同值对应不同锚点，可以在各自的来源视图上按值注册。例如，用 `.popoverDestination(value: "Taylor") { ProfilePopover(name: "Taylor") }` 将这个来源注册给 `"Taylor"`。
+## 标记锚点
 
-## 配置锚点、箭头和环境
+把 `.popoverDestination(for:)` 或 `.popoverDestination(value:)` 加到弹窗要附着的视图上。该视图就是锚点，目标内容也在这个修饰器中注册。触发按钮可以放在同一个 Host 内的其他位置。
+
+如果同一类型的不同值需要各自的锚点，就在每个来源视图上按值注册。下面的按钮打开 Jordan 的弹窗，弹窗附着在 Jordan 的名字上。
+
+```swift
+struct ProfileAnchors: View {
+    @State private var selection = PopoverSelection()
+
+    var body: some View {
+        VStack {
+            Button("显示 Jordan 的资料") { selection.select("Jordan") }
+
+            ForEach(["Taylor", "Jordan"], id: \.self) { name in
+                Text(name)
+                    .popoverDestination(value: name) {
+                        ProfilePopover(name: name)
+                    }
+            }
+        }
+        .popoverHost(selection: $selection)
+    }
+}
+```
+
+### 配置附着位置、箭头和环境
 
 两个 `popoverDestination` 重载都接收 SwiftUI 的 `attachmentAnchor` 和 `arrowEdge`。默认锚点是 `.rect(.bounds)`，箭头使用系统默认行为。需要更细的定位时，也可以传入 `.point(_:)` 或自定义矩形。箭头方向遵循原生 SwiftUI 的系统版本行为，iOS 18.1 起支持显式指定方向。
 

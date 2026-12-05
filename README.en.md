@@ -37,10 +37,16 @@ struct ProfileScreen: View {
 }
 ```
 
-- Use `popoverDestination(value:)` when different values of the same type need different anchors. Exact value matches take priority over type matches.
 - Call `selection.select(value)` from a shared model to present from outside SwiftUI. Inside the host's view tree, `@Environment(\.presentPopover)` gives you a callable `PopoverAction`.
 - Use `selection.clear()` to close programmatically. Native dismissal clears the bound selection too.
-- Both destination overloads accept `attachmentAnchor` and `arrowEdge`. The content inherits the source's local environment and can use SwiftUI's `dismiss` and `presentationCompactAdaptation`.
+
+## Mark an anchor
+
+Apply `popoverDestination(for:)` or `popoverDestination(value:)` to the view that the popover should attach to. The modifier registers the content and marks that view as the anchor. A trigger elsewhere in the same host can select the value.
+
+Use `popoverDestination(value:)` when different values of the same type need different anchors. For example, attach it to each row using that row's ID. Selecting an ID opens the popover at its row. Exact value matches take priority over type matches.
+
+Both destination overloads accept `attachmentAnchor` to choose a point or rectangle relative to that view, and `arrowEdge` to set the arrow edge. The content inherits the source's local environment and can use SwiftUI's `dismiss` and `presentationCompactAdaptation`.
 
 Register a destination on a view with a single layout boundary. Use a `VStack` or `HStack` to group several sibling views into one anchor. If a selected destination temporarily disappears, the selection stays in the binding. The popover can appear again when the destination returns. Clear the selection to end that request.
 
