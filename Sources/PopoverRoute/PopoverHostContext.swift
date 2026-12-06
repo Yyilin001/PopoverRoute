@@ -74,26 +74,22 @@ final class PopoverHostContext {
     }
 
     func content(for presentation: PopoverPresentation) -> PopoverContentRegistration? {
-        registrations.contents.first { $0.registration.id == presentation.target.contentID }
+        registrations.contents.first { $0.id == presentation.target.contentID }
     }
 
     private func target(for value: PopoverValue) -> PopoverPresentation.Target? {
         guard
-            let content = bestMatch(in: registrations.contents, for: value, match: \.registration.match),
-            let anchor = bestMatch(in: registrations.anchors, for: value, match: \.match)
+            let content = registrations.contents.first(where: { $0.type == value.type }),
+            let anchor = matchingAnchor(for: value)
         else {
             return nil
         }
-        return PopoverPresentation.Target(anchor: anchor, contentID: content.registration.id)
+        return PopoverPresentation.Target(anchor: anchor, contentID: content.id)
     }
 
-    private func bestMatch<Registration>(
-        in registrations: [Registration],
-        for value: PopoverValue,
-        match: (Registration) -> PopoverRegistration.Match
-    ) -> Registration? {
-        registrations.first { match($0) == .value(value) }
-            ?? registrations.first { match($0) == .type(value.type) }
+    private func matchingAnchor(for value: PopoverValue) -> PopoverRegistration? {
+        registrations.anchors.first { $0.match == .value(value) }
+            ?? registrations.anchors.first { $0.match == .type(value.type) }
     }
 
     private func present(_ value: PopoverValue) {

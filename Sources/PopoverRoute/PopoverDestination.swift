@@ -1,26 +1,21 @@
 import SwiftUI
 
-extension View {
-    /// Registers content for the given type. A matching `popoverAnchor` supplies the source view.
-    @MainActor
-    public func popoverDestination<Value: Hashable, Destination: View>(
-        for type: Value.Type,
-        @ViewBuilder destination: @escaping (Value) -> Destination
-    ) -> some View {
-        modifier(PopoverContentModifier(match: .type(ObjectIdentifier(type))) { value in
-            value.value(as: type).map { AnyView(destination($0)) }
-        })
-    }
+/// A popover view that SwiftUI constructs from the selected route.
+@MainActor
+public protocol PopoverDestinationView: View {
+    associatedtype Route: Hashable
 
-    /// Registers content for the given value. A matching `popoverAnchor` supplies the source view.
+    init(route: Route)
+}
+
+extension View {
+    /// Registers a view type for its `PopoverDestinationView.Route`.
+    /// A matching `popoverAnchor` supplies the source view.
     @MainActor
-    public func popoverDestination<Value: Hashable, Destination: View>(
-        value: Value,
-        @ViewBuilder destination: @escaping () -> Destination
+    public func popoverDestination<Destination: PopoverDestinationView>(
+        _ destination: Destination.Type
     ) -> some View {
-        modifier(PopoverContentModifier(match: .value(PopoverValue(value))) { _ in
-            AnyView(destination())
-        })
+        modifier(PopoverContentModifier(destination: destination))
     }
 }
 
@@ -39,32 +34,29 @@ struct PopoverRegistrationsKey: PreferenceKey {
     }
 }
 
-@MainActor
-final class PopoverContentRegistration: Equatable {
-    let registration: PopoverRegistration
+struct PopoverContentRegistration: Equatable {
+    let id: UUID
+    let type: ObjectIdentifier
+    let destinationType: ObjectIdentifier
     let makeContent: @MainActor (PopoverValue) -> AnyView?
 
-    init(registration: PopoverRegistration, makeContent: @escaping @MainActor (PopoverValue) -> AnyView?) {
-        self.registration = registration
-        self.makeContent = makeContent
-    }
-
-    nonisolated static func == (lhs: PopoverContentRegistration, rhs: PopoverContentRegistration) -> Bool {
-        // A new builder must be installed even when the registration's route and ID stay the same.
-        lhs === rhs
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.id == rhs.id && lhs.type == rhs.type && lhs.destinationType == rhs.destinationType
     }
 }
 
-private struct PopoverContentModifier: ViewModifier {
+private struct PopoverContentModifier<Destination: PopoverDestinationView>: ViewModifier {
     @State private var id = UUID()
-    let match: PopoverRegistration.Match
-    let makeContent: @MainActor (PopoverValue) -> AnyView?
+    let destination: Destination.Type
 
     func body(content: Content) -> some View {
         let definition = PopoverContentRegistration(
-            registration: PopoverRegistration(id: id, match: match),
-            makeContent: makeContent
-        )
+            id: id,
+            type: ObjectIdentifier(Destination.Route.self),
+            destinationType: ObjectIdentifier(destination)
+        ) { [destination] value in
+            value.value(as: Destination.Route.self).map { AnyView(destination.init(route: $0)) }
+        }
         content.transformPreference(PopoverRegistrationsKey.self) { $0.contents.append(definition) }
     }
 }

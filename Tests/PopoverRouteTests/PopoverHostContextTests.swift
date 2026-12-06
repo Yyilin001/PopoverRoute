@@ -163,49 +163,37 @@ struct PopoverHostContextTests {
         let host = PopoverHostContext()
         let type = registration(for: String.self)
         let jordan = registration(value: "Jordan")
-        let typeContent = PopoverContentRegistration(registration: registration(for: String.self)) { _ in
-            AnyView(Text("Profile"))
-        }
-        let jordanContent = PopoverContentRegistration(registration: registration(value: "Jordan")) { _ in
-            AnyView(Text("Jordan profile"))
-        }
+        let typeContent = content(for: ObjectIdentifier(String.self))
+        let otherContent = content(for: ObjectIdentifier(Int.self))
         host.attach(
-            registrations: PopoverRegistrations(anchors: [type, jordan], contents: [typeContent, jordanContent]),
+            registrations: PopoverRegistrations(anchors: [type, jordan], contents: [otherContent, typeContent]),
             selection: TestSelection().binding
         )
 
         present("Jordan", in: host)
         let exact = try #require(host.presentation(for: jordan))
-        #expect(host.content(for: exact) === jordanContent)
+        #expect(host.content(for: exact) == typeContent)
         #expect(host.presentation(for: type) == nil)
 
         present("Taylor", in: host)
         let fallback = try #require(host.presentation(for: type))
-        #expect(host.content(for: fallback) === typeContent)
+        #expect(host.content(for: fallback) == typeContent)
     }
 
     @Test
-    func duplicateContentRegistrationsUseTheFirstMatchAtEachSpecificity() throws {
+    func duplicateContentRegistrationsUseTheFirstMatchForTheType() throws {
         let host = PopoverHostContext()
         let anchor = registration(for: String.self)
-        let firstType = content(for: registration(for: String.self))
-        let duplicateType = content(for: registration(for: String.self))
-        let firstValue = content(for: registration(value: "Jordan"))
-        let duplicateValue = content(for: registration(value: "Jordan"))
+        let first = content(for: ObjectIdentifier(String.self))
+        let duplicate = content(for: ObjectIdentifier(String.self))
         host.attach(
-            registrations: PopoverRegistrations(
-                anchors: [anchor], contents: [firstType, duplicateType, firstValue, duplicateValue]
-            ),
+            registrations: PopoverRegistrations(anchors: [anchor], contents: [first, duplicate]),
             selection: TestSelection().binding
         )
 
-        present("Jordan", in: host)
-        let exact = try #require(host.presentation(for: anchor))
-        #expect(host.content(for: exact) === firstValue)
-
         present("Taylor", in: host)
-        let fallback = try #require(host.presentation(for: anchor))
-        #expect(host.content(for: fallback) === firstType)
+        let presentation = try #require(host.presentation(for: anchor))
+        #expect(host.content(for: presentation) == first)
     }
 
     @Test
@@ -213,10 +201,8 @@ struct PopoverHostContextTests {
         let host = PopoverHostContext()
         let selection = TestSelection()
         let anchor = registration(value: "Details")
-        let content = PopoverContentRegistration(registration: registration(for: String.self)) { _ in
-            AnyView(Text("Details"))
-        }
-        var registrations = PopoverRegistrations(contents: [content])
+        let detailsContent = content(for: ObjectIdentifier(String.self))
+        var registrations = PopoverRegistrations(contents: [detailsContent])
         selection.value.select("Details")
         host.attach(registrations: registrations, selection: selection.binding)
         #expect(host.presentation == nil)
@@ -236,7 +222,7 @@ struct PopoverHostContextTests {
         host.updateRegistrations(registrations)
         let reopened = try #require(host.presentation(for: anchor))
         #expect(reopened.id != shown.id)
-        #expect(host.content(for: reopened) === content)
+        #expect(host.content(for: reopened) == detailsContent)
     }
 
     @Test
@@ -281,13 +267,19 @@ struct PopoverHostContextTests {
         PopoverRegistration(id: UUID(), match: .value(PopoverValue(value)))
     }
 
-    private func content(for registration: PopoverRegistration) -> PopoverContentRegistration {
-        PopoverContentRegistration(registration: registration) { _ in AnyView(EmptyView()) }
+    private func content(for type: ObjectIdentifier) -> PopoverContentRegistration {
+        PopoverContentRegistration(id: UUID(), type: type, destinationType: ObjectIdentifier(EmptyView.self)) { _ in
+            AnyView(EmptyView())
+        }
     }
 
     private func registrations(for anchors: PopoverRegistration...) -> PopoverRegistrations {
         let contents = anchors.map { anchor in
-            content(for: PopoverRegistration(id: UUID(), match: anchor.match))
+            let type = switch anchor.match {
+            case .type(let type): type
+            case .value(let value): value.type
+            }
+            return content(for: type)
         }
         return PopoverRegistrations(anchors: anchors, contents: contents)
     }
